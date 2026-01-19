@@ -1,80 +1,35 @@
-Custom ELT Project
+# Custom ELT Project
 
-This is my custom Extract, Load, Transform (ELT) project using Docker and PostgreSQL. I built it to demonstrate a simple ELT workflow where data is moved from a source database to a destination database automatically.
+This repository contains a custom Extract, Load, Transform (ELT) project that utilizes Docker and PostgreSQL to demonstrate a simple ELT process.
 
-Project Structure
+## Repository Structure
 
-Here’s how I organized the project:
+1. **docker-compose.yaml**: This file contains the configuration for Docker Compose, which is used to orchestrate multiple Docker containers. It defines three services:
+   - `source_postgres`: The source PostgreSQL database.
+   - `destination_postgres`: The destination PostgreSQL database.
+   - `elt_script`: The service that runs the ELT script.
 
-custom_elt/
-├─ docker-compose.yaml        # Docker Compose setup for all containers
-├─ elt_script/
-│  ├─ Dockerfile              # Sets up Python environment and ELT script
-│  └─ elt_script.py           # Python script to move data from source to destination
-├─ source_db_init/
-│  └─ init.sql                # Initializes source database with tables and sample data
+2. **elt_script/Dockerfile**: This Dockerfile sets up a Python environment and installs the PostgreSQL client. It also copies the ELT script into the container and sets it as the default command.
 
+3. **elt_script/elt_script.py**: This Python script performs the ELT process. It waits for the source PostgreSQL database to become available, then dumps its data to a SQL file and loads this data into the destination PostgreSQL database.
 
-Services in docker-compose.yaml:
+4. **source_db_init/init.sql**: This SQL script initializes the source database with sample data. It creates tables for users, films, film categories, actors, and film actors, and inserts sample data into these tables.
 
-source_postgres – source database with sample data
+## How It Works
 
-destination_postgres – destination database for transformed data
+1. **Docker Compose**: Using the `docker-compose.yaml` file, three Docker containers are spun up:
+   - A source PostgreSQL database with sample data.
+   - A destination PostgreSQL database.
+   - A Python environment that runs the ELT script.
 
-elt_script – runs my Python ELT script to move data
+2. **ELT Process**: The `elt_script.py` waits for the source PostgreSQL database to become available. Once it's available, the script uses `pg_dump` to dump the source database to a SQL file. Then, it uses `psql` to load this SQL file into the destination PostgreSQL database.
 
-How It Works
+3. **Database Initialization**: The `init.sql` script initializes the source database with sample data. It creates several tables and populates them with sample data.
 
-Docker Compose
-Running docker-compose up starts three containers:
+## Getting Started
 
-The source PostgreSQL database with sample data
-
-The destination PostgreSQL database
-
-The Python ELT container
-
-ELT Process
-My Python script (elt_script.py) works like this:
-
-Waits for the source database to be ready
-
-Uses pg_dump to export all data from the source database
-
-Uses psql to load the data into the destination database
-
-Database Initialization
-The init.sql script sets up the source database tables and inserts sample data:
-
-users
-
-films
-
-film_category
-
-actors
-
-film_actors
-
-Getting Started
-
-Follow these steps to run the project:
-
-Make sure Docker and Docker Compose are installed on your system.
-
-Clone the repository:
-
-git clone <repository-url>
-cd custom_elt
-
-
-Start the containers:
-
-docker-compose up
-
-
-The ELT script runs automatically. Once finished:
-
-Source database is available on port 5433
-
-Destination database is available on port 5434
+1. Ensure you have Docker and Docker Compose installed on your machine.
+2. Clone this repository.
+3. Navigate to the repository directory and run `docker-compose up`.
+4. Once all containers are up and running, the ELT process will start automatically.
+5. After the ELT process completes, you can access the source and destination PostgreSQL databases on ports 5433 and 5434, respectively.
