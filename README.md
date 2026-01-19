@@ -1,48 +1,80 @@
-My Custom ELT Project
+Custom ELT Project
 
-This is my custom Extract, Load, Transform (ELT) project using Docker and PostgreSQL to demonstrate a simple ELT workflow.
+This is my custom Extract, Load, Transform (ELT) project using Docker and PostgreSQL. I built it to demonstrate a simple ELT workflow where data is moved from a source database to a destination database automatically.
 
-How I Organized the Project
+Project Structure
 
-docker-compose.yaml: I use this to spin up all my containers. It defines three services:
+Here’s how I organized the project:
 
-source_postgres: the source database.
+custom_elt/
+├─ docker-compose.yaml        # Docker Compose setup for all containers
+├─ elt_script/
+│  ├─ Dockerfile              # Sets up Python environment and ELT script
+│  └─ elt_script.py           # Python script to move data from source to destination
+├─ source_db_init/
+│  └─ init.sql                # Initializes source database with tables and sample data
 
-destination_postgres: the target database where transformed data goes.
 
-elt_script: a container that runs my Python ELT script.
+Services in docker-compose.yaml:
 
-elt_script/Dockerfile: This sets up a Python environment, installs PostgreSQL client tools, and copies in my ELT script so it runs automatically when the container starts.
+source_postgres – source database with sample data
 
-elt_script/elt_script.py: This is my ELT script. It waits for the source database to be ready, dumps its data into a SQL file, and then loads that data into the destination database.
+destination_postgres – destination database for transformed data
 
-source_db_init/init.sql: I use this to populate the source database with sample tables and data — users, films, film categories, actors, and film_actors.
+elt_script – runs my Python ELT script to move data
 
 How It Works
 
-Docker Compose: When I run docker-compose up, it brings up three containers:
+Docker Compose
+Running docker-compose up starts three containers:
 
-Source PostgreSQL with sample data.
+The source PostgreSQL database with sample data
 
-Destination PostgreSQL to load the data into.
+The destination PostgreSQL database
 
-My Python ELT container to move the data from source to destination.
+The Python ELT container
 
-ELT Flow: The Python script waits for the source to be ready, then uses pg_dump to export the data. It then uses psql to import that SQL into the destination database.
+ELT Process
+My Python script (elt_script.py) works like this:
 
-Database Setup: The init.sql script creates all the tables I need and populates them with sample data so I can test the ELT flow.
+Waits for the source database to be ready
+
+Uses pg_dump to export all data from the source database
+
+Uses psql to load the data into the destination database
+
+Database Initialization
+The init.sql script sets up the source database tables and inserts sample data:
+
+users
+
+films
+
+film_category
+
+actors
+
+film_actors
 
 Getting Started
 
-Make sure Docker and Docker Compose are installed.
+Follow these steps to run the project:
 
-Clone this repository.
+Make sure Docker and Docker Compose are installed on your system.
 
-Go into the project folder and run:
+Clone the repository:
+
+git clone <repository-url>
+cd custom_elt
+
+
+Start the containers:
 
 docker-compose up
 
 
-Once all containers are running, my ELT script starts automatically.
+The ELT script runs automatically. Once finished:
 
-After it finishes, the source and destination databases are ready at ports 5433 and 5434.
+Source database is available on port 5433
+
+Destination database is available on port 5434
